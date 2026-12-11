@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Sweep</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><img class="logo" src="assets/app-icon.png" alt="">Sweep</div>
+    <nav class="nav">
+      <span class="nav-pill" id="nav-pill"></span>
+      <button data-page="care" class="active"><img class="ico" src="assets/nav-scan.png" alt="">Smart Scan</button>
+      <button data-page="lens"><img class="ico" src="assets/nav-lens.png" alt="">Space Lens</button>
+      <button data-page="large"><img class="ico" src="assets/nav-large.png" alt="">Large Files</button>
+      <div class="nav-label">Speed</div>
+      <button data-page="heavy"><img class="ico" src="assets/nav-heavy.png" alt="">Heavy Apps</button>
+      <button data-page="startup"><img class="ico" src="assets/nav-startup.png" alt="">Startup Apps</button>
+      <div class="nav-label">Apps &amp; care</div>
+      <button data-page="apps"><img class="ico" src="assets/nav-uninstall.png" alt="">Uninstaller</button>
+      <button data-page="maint"><img class="ico" src="assets/nav-maint.png" alt="">Maintenance</button>
+    </nav>
+    <div class="side-foot" id="side-foot"></div>
+    <div class="side-version" id="side-version"></div>
+  </aside>
+
+  <main>
+    <!-- Smart Scan -->
+    <section class="page active" id="page-care">
+      <header class="page-head">
+        <div>
+          <h1>Smart Scan</h1>
+          <p>Find junk that Windows, your apps and your browsers leave behind.</p>
+        </div>
+      </header>
+      <div class="banner hidden" id="admin-banner">
+        <span>Some Windows caches can only be cleaned with administrator rights.</span>
+        <button class="ghost" id="btn-admin">Restart as administrator</button>
+      </div>
+      <div class="overview" id="overview"></div>
+
+      <div class="hero" id="scan-hero">
+        <div class="orb-wrap" id="orb-wrap">
+          <div class="orb-glow"></div>
+          <div class="orb-ring"></div>
+          <div class="particles" id="particles"></div>
+          <img class="orb-img" src="assets/hero-scan.png" alt="">
+          <img class="done-img" src="assets/done.png" alt="">
+          <div class="burst" id="burst"></div>
+        </div>
+        <div class="done-num hidden" id="done-num"></div>
+        <button class="scan-btn" id="btn-scan"><span>Scan</span></button>
+        <div class="hero-status" id="scan-status">Ready when you are.</div>
+      </div>
+
+      <div class="results hidden" id="junk-results">
+        <div class="results-head">
+          <div>
+            <div class="big-num" id="junk-total">0 B</div>
+            <div class="muted" id="junk-sub">selected to clean</div>
+            <div class="muted small-time" id="junk-scan-time"></div>
+          </div>
+          <div class="actions">
+            <button class="ghost" id="btn-rescan">Scan again</button>
+            <button class="primary" id="btn-clean">Clean</button>
+          </div>
+        </div>
+        <div id="junk-list"></div>
+      </div>
+    </section>
+
+    <!-- Space Lens -->
+    <section class="page" id="page-lens">
+      <header class="page-head">
+        <div>
+          <h1>Space Lens</h1>
+          <p>See which folders take up the most space, open them to dig deeper, and remove what you don't need.</p>
+        </div>
+        <div class="actions hidden" id="lens-top-actions">
+          <button class="ghost" id="lens-rescan">Scan again</button>
+          <button class="ghost" id="lens-new">Scan something else</button>
+        </div>
+      </header>
+
+      <div id="lens-start">
+        <img class="lens-art float" src="assets/space-lens.png" alt="">
+        <div class="lens-targets" id="lens-targets"></div>
+        <div class="muted small">Scanning reads only folder listings, so it is fast and changes nothing. A whole drive takes about half a minute.</div>
+      </div>
+
+      <div class="hero hidden" id="lens-scanning">
+        <div class="lens-scan-art"><img src="assets/space-lens.png" alt=""><span class="sweep-line"></span></div>
+        <div class="hero-status" id="lens-progress">Starting…</div>
+        <button class="ghost" id="lens-cancel">Cancel</button>
+      </div>
+
+      <div class="lens-browse hidden" id="lens-browse">
+        <div class="crumbs" id="lens-crumbs"></div>
+        <div class="lens-summary">
+          <button class="ghost icon-btn" id="lens-up" title="Up one folder (Backspace)">↑</button>
+          <div><div class="big-num" id="lens-size">0 B</div><div class="muted" id="lens-meta"></div></div>
+          <div class="spacer"></div>
+          <div class="banner slim hidden" id="lens-denied">Some folders could not be read. Restart as administrator for full sizes.</div>
+        </div>
+        <div class="table-wrap">
+          <div class="lens-list" id="lens-list"></div>
+        </div>
+        <div class="footer-bar">
+          <span id="lens-selected">Tick folders or files to remove them</span>
+          <div class="actions">
+            <label class="check"><input type="checkbox" id="lens-permanent"> Delete permanently (frees space now)</label>
+            <button class="danger" id="lens-remove" disabled>Move to Recycle Bin</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Large files -->
+    <section class="page" id="page-large">
+      <header class="page-head">
+        <img class="head-art" src="assets/large-files.png" alt="">
+        <div>
+          <h1>Large Files</h1>
+          <p>Find big files you may not need. Anything you remove goes to the Recycle Bin.</p>
+        </div>
+      </header>
+      <div class="toolbar">
+        <label>Bigger than
+          <select id="large-min">
+            <option value="50">50 MB</option>
+            <option value="100" selected>100 MB</option>
+            <option value="250">250 MB</option>
+            <option value="500">500 MB</option>
+            <option value="1024">1 GB</option>
+          </select>
+        </label>
+        <div class="folder-pick">
+          <span class="muted">In</span> <span id="large-root">your user folder</span>
+          <button class="link" id="large-choose">Change…</button>
+          <button class="link hidden" id="large-reset">Reset</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="primary" id="large-scan">Find large files</button>
+      </div>
+      <div class="status-line" id="large-status"></div>
+      <div class="table-wrap">
+        <table class="table" id="large-table">
+          <thead><tr><th class="c-check"><input type="checkbox" id="large-all"></th><th>Name</th><th>Type</th><th class="num">Size</th><th>Last changed</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="large-empty"><img class="empty-art float" src="assets/large-files.png" alt=""><div id="large-empty-text">Choose a size and press <b>Find large files</b>.</div></div>
+      </div>
+      <div class="footer-bar">
+        <span id="large-selected">Nothing selected</span>
+        <button class="danger" id="large-trash" disabled>Move to Recycle Bin</button>
+      </div>
+    </section>
+
+    <!-- Heavy apps -->
+    <section class="page" id="page-heavy">
+      <header class="page-head">
+        <img class="head-art" src="assets/heavy-apps.png" alt="">
+        <div>
+          <h1>Heavy Apps</h1>
+          <p>Apps using the most memory and processor right now. Quit the ones you don't need to speed things up.</p>
+        </div>
+        <div class="actions">
+          <label class="check"><input type="checkbox" id="heavy-auto" checked> Update every 5 s</label>
+          <button class="ghost" id="heavy-refresh">Refresh</button>
+        </div>
+      </header>
+      <div class="table-wrap">
+        <table class="table" id="heavy-table">
+          <thead><tr><th>App</th><th class="meter-col">Memory</th><th class="num">Processor</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="heavy-empty">Loading…</div>
+      </div>
+    </section>
+
+    <!-- Startup -->
+    <section class="page" id="page-startup">
+      <header class="page-head">
+        <div>
+          <h1>Startup Apps</h1>
+          <p>Fewer apps at startup means Windows is ready sooner. Changes apply the next time you sign in.</p>
+        </div>
+        <button class="ghost" id="startup-refresh">Refresh</button>
+      </header>
+      <div class="cards" id="startup-list"><div class="empty">Loading…</div></div>
+    </section>
+
+    <!-- Uninstaller -->
+    <section class="page" id="page-apps">
+      <header class="page-head">
+        <div>
+          <h1>Uninstaller</h1>
+          <p>Remove programs you no longer use. Each one is removed by its own uninstaller.</p>
+        </div>
+      </header>
+      <div class="toolbar">
+        <input type="search" id="apps-search" placeholder="Search programs">
+        <label>Sort by
+          <select id="apps-sort">
+            <option value="name">Name</option>
+            <option value="size">Size</option>
+            <option value="date">Install date</option>
+          </select>
+        </label>
+        <div class="spacer"></div>
+        <span class="muted" id="apps-count"></span>
+        <button class="ghost" id="apps-refresh">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="apps-table">
+          <thead><tr><th>Program</th><th>Publisher</th><th class="num">Size</th><th>Installed</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="apps-empty">Loading…</div>
+      </div>
+    </section>
+    <!-- Maintenance -->
+    <section class="page" id="page-maint">
+      <header class="page-head">
+        <img class="head-art" src="assets/maintenance.png" alt="">
+        <div>
+          <h1>Maintenance</h1>
+          <p>Built-in Windows tools that fix common problems and keep the system healthy.</p>
+        </div>
+      </header>
+      <div class="cards" id="maint-list"></div>
+    </section>
+  </main>
+
+  <div class="modal hidden" id="modal">
+    <div class="modal-box">
+      <h3 id="modal-title"></h3>
+      <p id="modal-text"></p>
+      <div class="imp-box hidden" id="modal-imp">
+        <div class="imp-head"><img class="shield" src="assets/warning-shield.png" alt=""><span id="modal-imp-title">Important items</span></div>
+        <ul id="modal-imp-list"></ul>
+        <label class="check ack"><input type="checkbox" id="modal-ack"> I understand what these are and still want to remove them</label>
+        <div class="ack-type hidden" id="modal-type-row">
+          <label for="modal-type">Type <b>DELETE</b> to confirm permanent deletion</label>
+          <input id="modal-type" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="modal-cancel">Cancel</button>
+        <button class="primary" id="modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

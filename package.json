@@ -1,0 +1,58 @@
+{
+  "name": "sweep",
+  "productName": "Sweep",
+  "version": "1.0.0",
+  "description": "A Windows cleaner: junk files, large files, startup apps and uninstaller.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable",
+    "release": "electron-builder --win nsis portable --publish always"
+  },
+  "build": {
+    "appId": "app.sweep.cleaner",
+    "productName": "Sweep",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "native/**",
+      "renderer/**"
+    ],
+    "asarUnpack": [
+      "native/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Sweep-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Sweep-Portable-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "draft"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "MIT",
+  "author": "Sweep contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR-USERNAME/sweep.git"
+  }
+}
